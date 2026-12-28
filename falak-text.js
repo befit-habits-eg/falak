@@ -855,3 +855,127 @@ window.FALAK_TEXT.en.pairs = {
   en.ui.inDays = 'days';
   en.ui.nowRunning = 'in progress';
 })();
+(function () {
+  var ar = window.FALAK_TEXT.ar, en = window.FALAK_TEXT.en;
+  ar.ui.dailyTitle = 'مرآتي — رسالة اليوم';
+  ar.ui.dailyNote = 'رسالة رمزية من ترانزيت النهاردة على خريطتك، للتفكير مش للتنبؤ.';
+  ar.ui.dailyNoChart = 'اعملي خريطتك الأول وأنا أكتبلك رسالة النهاردة.';
+  ar.daily = {
+    easy: {
+      Sun: ['الشمس بتعمل زاوية سهلة مع {t} — نورك باين النهاردة، واللي بتعمليه بيتمشي بسلاسة.',
+             'الشمس بتدعم {t} — يوم كويس توري فيه نفسك من غير ما تبرري وجودك.'],
+      Mercury: ['عطارد بيسهّل الكلام مع {t} — كلمة واحدة النهاردة تقدر تفتح حاجة مقفولة.',
+                'عطارد في زاوية مريحة مع {t} — عقلك صافي، والورقة والقلم أحسن من التفكير في السرير.'],
+      Venus: ['الزهرة بتلطف {t} — حنية النهاردة بتوصل، والذوق بيفتح أبواب.',
+              'الزهرة بتعمل زاوية سهلة مع {t} — يوم حلو لحاجة بتحبيها، وحد بيحبك هيتذكّرك.'],
+      Mars: ['المريخ بيدفع {t} من غير خناقة — طاقتك النهاردة تقدر تخلص حاجة كانت واقفة.',
+             'المريخ في زاوية مريحة مع {t} — اتحركي، الجسم بيحب الحركة والدماغ بترتاح بعدها.'],
+      Jupiter: ['المشتري بيسدّد {t} — باب بيتفتح على مهل، واللي بتطلبيه بييجي أسهل.',
+                'المشتري بيدعم {t} — يوم مناسب لحاجة كبيرة، ولو خدتي خطوة زيادة مش هتندمي.'],
+      Saturn: ['زحل بيدّي {t} هدوء مش ضغط — الصبر النهاردة بيبني حاجة هتفضل.',
+               'زحل في زاوية مريحة مع {t} — رتبي، نظّمي، وخلّي الشغل يتكلم بدالك.'],
+      Uranus: ['أورانوس بيلخبط {t} بشكل لطيف — فكرة جديدة هتيجي في وقت مش متوقع.',
+               'أورانوس بيعمل زاوية سهلة مع {t} — خدي طريق تاني النهاردة، هتلاقي حاجة أحسن.'],
+      Neptune: ['نبتون بيداعب {t} — إحساسك النهاردة أصدق من أرقامك، اسمعي حدسك.',
+                'نبتون في زاوية مريحة مع {t} — فن، موسيقى، أو وقت هادي هيرجعوكي لنفسك.'],
+      Pluto: ['بلوتو بيدعم {t} من جوّه — حاجة قديمة بتفك النهاردة من غير وجع.',
+              'بلوتو في زاوية سهلة مع {t} — قوتك هادية النهاردة، ومحدش هيقدر يهزّها.'],
+      Chiron: ['كيرون بيلطف {t} — حتة كانت بتوجع بقت أهدى، وده تقدم.',
+               'كيرون في زاوية مريحة مع {t} — كلامك مع حد بيشبهك بيشفي حاجة صغيرة.'],
+      NorthNode: ['العقدة بتشد {t} ناحية الطريق الصح — خطوة صغيرة النهاردة بتبان كبيرة بعدين.',
+                  'العقدة الشمالية بتعمل زاوية سهلة مع {t} — الباب اللي بيترمي في طريقك ده هو المقصود.']
+    },
+    hard: {
+      Sun: ['الشمس بتعمل زاوية صعبة مع {t} — حد ممكن يفهمك غلط، فوضّحي بكلمة بسيطة بدل الزعل.',
+             'الشمس بتشد {t} — النهاردة بينك وبين نفسك شد، وخفّفي الطلبات على قلبك.'],
+      Mercury: ['عطارد بيعمل زاوية متعبة مع {t} — الكلام ممكن يتفهم غلط، فاسألي قبل ما تزعلي.',
+                'عطارد بيتخانق مع {t} — أجّلي الرسالة المهمة شوية، واكتبيها بعدين بهدوء.'],
+      Venus: ['الزهرة بتتعارض مع {t} — حاجة في العلاقة محتاجة توضيح، مش تنازل.',
+              'الزهرة في زاوية صعبة مع {t} — اللي بتحبيه النهاردة محتاج صبر مش أكتر.'],
+      Mars: ['المريخ بيعمل تربيع مع {t} — غضب سريع ممكن يطلع في المكان الغلط، فخدي نفس قبل الرد.',
+             'المريخ بيشد {t} — طاقة كتير؛ حطيها في المشي أو الشغل مش في الجدال.'],
+      Jupiter: ['المشتري بيكبر {t} أكتر من اللازم — حماس النهاردة محتاج خطة، مش بس نية.',
+                'المشتري في زاوية صعبة مع {t} — الوعد الكبير النهاردة محتاج حساب صغير قبل ما تقولي أه.'],
+      Saturn: ['زحل بيدوس على {t} — النهاردة تقيل شوية، والصح إنك تاخدي أصغر خطوة بدل ما توقفي.',
+               'زحل بيتحدى {t} — حد أو حاجة بيقولك لأ؛ ده مش رفض ليكي، ده حدود وقت.'],
+      Uranus: ['أورانوس بيكسر {t} — مفاجأة النهاردة ممكن تزعّلك، بس هي بتفتح مساحة.',
+               'أورانوس في زاوية صعبة مع {t} — التغيير اللي مش طالباه ممكن يكون أذكى حاجة حصلت.'],
+      Neptune: ['نبتون بيلخبط {t} — النهاردة مش يوم قرارات على أساس إحساس بس.',
+                'نبتون بيعمل زاوية ضبابية مع {t} — لو حاجة مش واضحة، استني يومين قبل ما تصدقيها.'],
+      Pluto: ['بلوتو بيشد {t} بقوة — موضوع قديم بيرجع يبان، وده فرصة تقفليه نهائي.',
+              'بلوتو في زاوية صعبة مع {t} — سيطرة مش هتنفع النهاردة؛ الحقيقة أريح.'],
+      Chiron: ['كيرون بيلمس {t} — حاجة صغيرة بتوجع زيادة عن حجمها، وده جرح قديم مش الموقف.',
+               'كيرون في زاوية صعبة مع {t} — ارحمي نفسك النهاردة بدل ما تسألي ليه.'],
+      NorthNode: ['العقدة بتشد {t} — حاجة بتتكرر في حياتك؛ المرة دي جربي رد مختلف.',
+                  'العقدة الشمالية في زاوية صعبة مع {t} — الطريق الصح النهاردة هو الأصعب، ومش غلط.']
+    },
+    close: ['خدي النهاردة على مهل، وخلي عندك مساحة لحد يسمعك.',
+            'مش كل حاجة لازم تتحل النهاردة؛ بعض الحاجات محتاجة أسبوع.',
+            'اكتبي اللي في دماغك، الورقة بتسمع أحسن من الناس.',
+            'لو الدنيا زحمة، اخرجي عشر دقايق تحت السما وبس.']
+  };
+  en.ui.dailyTitle = 'Mirror — today’s message';
+  en.ui.dailyNote = 'A symbolic message from today’s transits to your chart, for reflection not prediction.';
+  en.ui.dailyNoChart = 'Cast your chart first and the message writes itself.';
+  en.daily = {
+    easy: {
+      Sun: ['The Sun makes an easy angle to {t}: you are visible today, and what you do flows.',
+            'The Sun supports {t}: a good day to show up without explaining yourself.'],
+      Mercury: ['Mercury eases your words with {t}: one sentence today can open something shut.',
+                'Mercury sits comfortably with {t}: your mind is clear, and paper beats the bed.'],
+      Venus: ['Venus softens {t}: tenderness lands today, and taste opens doors.',
+              'Venus makes an easy angle to {t}: a good day for something you love, and someone remembers you.'],
+      Mars: ['Mars pushes {t} without a fight: your energy can finish what was stuck.',
+             'Mars sits easily with {t}: move; the body likes it and the mind settles after.'],
+      Jupiter: ['Jupiter trines {t}: a door opens slowly, and what you ask for arrives easier.',
+                'Jupiter supports {t}: a day for something big, and one extra step will not hurt.'],
+      Saturn: ['Saturn gives {t} calm, not pressure: patience builds something that lasts.',
+               'Saturn sits easily with {t}: tidy, organise, let the work speak.'],
+      Uranus: ['Uranus stirs {t} kindly: a new idea arrives at an odd hour.',
+               'Uranus makes an easy angle to {t}: take another route today and find something better.'],
+      Neptune: ['Neptune plays with {t}: your feeling is truer than your numbers today.',
+                'Neptune sits easily with {t}: art, music or quiet time brings you back.'],
+      Pluto: ['Pluto supports {t} from deep inside: something old loosens without pain.',
+              'Pluto makes an easy angle to {t}: your power is quiet today, and steady.'],
+      Chiron: ['Chiron soothes {t}: a spot that ached is quieter, and that is progress.',
+               'Chiron sits easily with {t}: talking to someone like you heals a small thing.'],
+      NorthNode: ['The Node pulls {t} toward the right road: a small step looks big later.',
+                  'The North Node makes an easy angle to {t}: the door life keeps handing you is the one.']
+    },
+    hard: {
+      Sun: ['The Sun makes a hard angle to {t}: someone may misread you, so say it plainly.',
+            'The Sun pulls at {t}: there is friction inside today, so ask less of your heart.'],
+      Mercury: ['Mercury makes a tiring angle to {t}: words can land wrong, so ask before you hurt.',
+                'Mercury argues with {t}: postpone the important message and write it later, calmly.'],
+      Venus: ['Venus opposes {t}: something in a relationship needs clarity, not a concession.',
+              'Venus makes a hard angle to {t}: what you love today needs patience, nothing more.'],
+      Mars: ['Mars squares {t}: quick anger may land in the wrong place, so breathe before answering.',
+             'Mars pulls at {t}: a lot of energy; put it into a walk or work, not an argument.'],
+      Jupiter: ['Jupiter enlarges {t} too much: today’s enthusiasm needs a plan, not just intent.',
+                'Jupiter makes a hard angle to {t}: the big promise needs a small sum before you say yes.'],
+      Saturn: ['Saturn presses on {t}: today is heavy, and the right move is the smallest step, not stopping.',
+               'Saturn challenges {t}: someone or something says no; that is a limit, not a rejection.'],
+      Uranus: ['Uranus breaks {t}: today’s surprise may upset you, and it opens space.',
+               'Uranus makes a hard angle to {t}: the change you did not ask for may be the smartest thing.'],
+      Neptune: ['Neptune fogs {t}: today is not for decisions on feeling alone.',
+                'Neptune makes a hazy angle to {t}: if something is unclear, wait two days before believing it.'],
+      Pluto: ['Pluto pulls hard at {t}: an old matter resurfaces, and this is the chance to close it.',
+              'Pluto makes a hard angle to {t}: control will not work today; honesty is easier.'],
+      Chiron: ['Chiron touches {t}: something small hurts more than its size, because the wound is old.',
+               'Chiron makes a hard angle to {t}: be kind to yourself instead of asking why.'],
+      NorthNode: ['The Node pulls at {t}: a pattern repeats; try a different answer this time.',
+                  'The North Node makes a hard angle to {t}: the right road today is the harder one.']
+    },
+    close: ['Take today slowly, and leave room for someone to be heard.',
+            'Not everything must be solved today; some things need a week.',
+            'Write it down: paper listens better than people.',
+            'If the day gets crowded, stand under the sky for ten minutes.']
+  };
+})();
+(function () {
+  var ar = window.FALAK_TEXT.ar, en = window.FALAK_TEXT.en;
+  ar.possessive = { Sun: 'شمسك', Moon: 'قمرك', Mercury: 'عطاردك', Venus: 'زهرتك', Mars: 'مريخك', Jupiter: 'مشتريك', Saturn: 'زحلك', Uranus: 'أورانوسك', Neptune: 'نبتونك', Pluto: 'بلوتوك', Chiron: 'كيرونك', NorthNode: 'عقدتك', Asc: 'طالعك', MC: 'وسط سماك' };
+  en.possessive = { Sun: 'your Sun', Moon: 'your Moon', Mercury: 'your Mercury', Venus: 'your Venus', Mars: 'your Mars', Jupiter: 'your Jupiter', Saturn: 'your Saturn', Uranus: 'your Uranus', Neptune: 'your Neptune', Pluto: 'your Pluto', Chiron: 'your Chiron', NorthNode: 'your Node', Asc: 'your Ascendant', MC: 'your Midheaven' };
+  ar.ui.dailyMoon = 'القمر النهاردة';
+  en.ui.dailyMoon = 'The Moon today';
+})();

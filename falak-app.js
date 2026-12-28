@@ -315,7 +315,13 @@
     var otherAspects = t.aspects.filter(function (a) { return a.transiting !== 'Moon'; }).slice(0, 12);
     var upcoming = E.upcomingTransits(APP.chart, now, 60);
     var moonHouse = E.houseOf(moon.lon, APP.chart.houses.cusps);
-    var html = '<h2 class="screen-title">' + esc(l.ui.todayTitle) + '</h2>';
+    var dm = dailyMessage(APP.chart);
+    var html = '<h2 class="screen-title">' + esc(l.ui.todayTitle) + '</h2>' +
+      '<div class="card daily"><div class="card-title">' + esc(l.ui.dailyTitle) + '</div>' +
+      dm.lines.map(function (x) { return '<p class="daily-line">' + esc(x) + '</p>'; }).join('') +
+      '<p class="daily-line moonline">' + esc(dm.moonLine) + '</p>' +
+      '<p class="daily-close">' + esc(dm.close) + '</p>' +
+      '<p class="note">' + esc(l.ui.dailyNote) + '</p></div>';
     html += '<div class="card moon-card"><div class="card-title">' + esc(l.ui.moonToday) + '</div>' +
       '<div class="moon-line"><span class="big">☽</span><b>' + esc(l.ui.moonIn + ' ' + signName(moon.sign)) + '</b>' +
       '<span class="muted">' + esc(posText(moon.lon)) + ' · ' + esc(l.ui.moonHouse + ' ' + moonHouse) + '</span></div>' +
@@ -346,6 +352,42 @@
     return html;
   }
 
+
+
+  /* ---------- مرآتي: رسالة اليوم ---------- */
+  function dailyMessage(chart) {
+    var l = L(), now = new Date();
+    var t = E.transits(chart, now);
+    var weights = { Jupiter: 1.4, Saturn: 1.3, Pluto: 1.2, Venus: 1.2, Mars: 1.1, Neptune: 1.0, Uranus: 0.9, Sun: 0.9, NorthNode: 0.85, Mercury: 0.8, Chiron: 0.7 };
+    var scored = t.aspects.filter(function (a) { return a.transiting !== 'Moon'; }).map(function (a) {
+      var w = (weights[a.transiting] || 0.5) * Math.max(0, 1 - a.orb / 8);
+      return { a: a, w: w };
+    }).sort(function (x, y) { return y.w - x.w; });
+    var picked = [], seen = {};
+    scored.forEach(function (s) {
+      if (seen[s.a.transiting] || picked.length >= 3) return;
+      seen[s.a.transiting] = 1;
+      picked.push(s.a);
+    });
+    var dayIdx = Math.floor(now.getTime() / 86400000);
+    var hardAspects = ['square', 'opposition', 'quincunx', 'semisquare', 'sesquiquadrate'];
+    var lines = picked.map(function (a, i) {
+      var family = hardAspects.indexOf(a.aspect) >= 0 ? 'hard' : 'easy';
+      var bank = (l.daily[family] || {})[a.transiting] || (l.daily.easy.Sun);
+      var variants = bank || [];
+      var txt = variants[(dayIdx + i) % variants.length] || '';
+      var target = (l.possessive || {})[a.natal] || planetName(a.natal);
+      return txt.replace('{t}', target);
+    });
+    var moon = t.bodies[1];
+    var moonHouse = E.houseOf(moon.lon, chart.houses.cusps);
+    var phase = E.moonPhase(t.bodies[0].lon, moon.lon);
+    var moonLine = (APP.lang === 'ar'
+      ? 'القمر النهاردة في ' + signName(moon.sign) + '، وبيعدّي بيتك ' + moonHouse + ' — ' + l.houses[moonHouse - 1].field + '. وطوره ' + phase.name + '.'
+      : 'The Moon is in ' + signName(moon.sign) + ', crossing your house ' + moonHouse + ' — ' + l.houses[moonHouse - 1].field + '. Phase: ' + phase.name + '.');
+    var close = l.daily.close[dayIdx % l.daily.close.length];
+    return { lines: lines, moonLine: moonLine, close: close };
+  }
 
   /* ---------- شاشة المرصد ---------- */
   function obsScreen() {
@@ -787,7 +829,7 @@
     APP: APP, wheelSVG: wheelSVG, buildInputFromForm: buildInputFromForm, chartSummaryHtml: chartSummaryHtml,
     chartReading: chartReading, formHtml: formHtml, aspectsTableHtml: aspectsTableHtml, readingHtml: readingHtml,
     planetsTableHtml: planetsTableHtml, housesTableHtml: housesTableHtml, chartScreen: chartScreen,
-    todayScreen: todayScreen, obsScreen: obsScreen, synScreen: synScreen, synReading: synReading, pairText: pairText,
+    todayScreen: todayScreen, dailyMessage: dailyMessage, obsScreen: obsScreen, synScreen: synScreen, synReading: synReading, pairText: pairText,
     posText: posText, signName: signName, planetName: planetName, houseName: houseName, dms: dms,
     render: function () { render(); }
   };
