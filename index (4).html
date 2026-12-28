@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>فلك — خريطتك السماوية</title>
+<meta name="description" content="فلك: تطبيق عربي للخريطة الفلكية، البيوت والزوايا، عبور الكواكب، والتوافق بين خريطتين. حسابات فلكية حقيقية بالكامل في المتصفح.">
+<meta name="theme-color" content="#0a0820">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Amiri:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"><div class="stars s1"></div><div class="stars s2"></div><div class="glow"></div></div>
+
+<header class="top">
+  <div class="brand">
+    <span class="brand-glyph">✧</span>
+    <div>
+      <h1>فلك</h1>
+      <p id="tagline">خريطتك السماوية بين إيديك</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="settingsBtn" class="btn tiny ghost icon" type="button" aria-label="الإعدادات">⚙️</button>
+    <button id="langBtn" class="btn tiny ghost" type="button">English</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="chart" role="tab"><span>خريطتي</span></button>
+  <button class="tab" data-tab="today" role="tab"><span>النهاردة</span></button>
+  <button class="tab" data-tab="people" role="tab"><span>الناس</span></button>
+  <button class="tab" data-tab="obs" role="tab"><span>المرصد</span></button>
+  <button class="tab" data-tab="syn" role="tab"><span>السينستري والتوافق</span></button>
+  <button class="tab" data-tab="learn" role="tab"><span>المعاني</span></button>
+  <button class="tab" data-tab="about" role="tab"><span>عن التطبيق</span></button>
+</nav>
+
+<main id="view"></main>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3 id="sheetTitle">الإعدادات</h3><button class="btn tiny ghost" id="sheetClose" type="button">✕</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<footer>
+  <p>فلك · حسابات فلكية داخل المتصفح · بدون سيرفر وبدون إعلانات</p>
+  <p class="muted small">الفلك للتعلم والتفسير الرمزي، وليس تشخيصًا طبيًا أو نفسيًا.</p>
+</footer>
+
+<script src="astronomy.browser.min.js"></script>
+<script src="falak-engine.js"></script>
+<script src="falak-text.js"></script>
+<script src="falak-cities.js"></script>
+<script src="falak-app.js"></script>
+</body>
+</html>
