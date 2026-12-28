@@ -979,3 +979,81 @@ window.FALAK_TEXT.en.pairs = {
   ar.ui.dailyMoon = 'القمر النهاردة';
   en.ui.dailyMoon = 'The Moon today';
 })();
+
+(function () {
+  var ar = window.FALAK_TEXT.ar, en = window.FALAK_TEXT.en;
+  ar.ui.catExplain = {
+    emotional: 'قد إيه قلوبكم بتفهم بعض: القمر والزهرة والطالع بينكم.',
+    passion: 'الجذب والحركة: المريخ والزهرة وبلوتو — الشغف والإيقاع.',
+    mind: 'الكلام والعقل: عطارد والقمر — هل تقدروا تتكلموا بنفس اللغة.',
+    stability: 'الاستقرار: زحل والمشتري والعقدة — مين بيثبت وقت الجد.',
+    friction: 'الاحتكاك: الزوايا الصعبة بين المريخ وزحل وبلوتو — كل ما يقل، العلاقة تبقى أهدى.'
+  };
+  ar.ui.compositeExplain = 'الكومبوزيت بيوصف العلاقة نفسها ككيان تالت، مش أي واحد فيكم لوحده: شمسه = هدف العلاقة، قمره = إحساسها، طالعه = شكلها من برّه.';
+  ar.ui.forecastExplain = 'كل سطر: كوكب عابر بيعمل زاوية لنقطة في خريطة حد فيكم، والتاريخ هو لحظة الزاوية الدقيقة.';
+  ar.ui.scoreWhyExplain = 'أقوى الزوايا اللي حسبت منها النسبة، مرتبة بالتأثير.';
+  ar.ui.installTitle = 'ثبّتي فلك على شاشتك';
+  ar.ui.resetChart = 'مسح الخريطة المحفوظة';
+  ar.ui.resetConfirm = 'متأكدة إنك عايزة تمسحي خريطتك من الجهاز؟';
+  ar.ui.theme = 'الثيم';
+  ar.ui.themeNames = { night: 'ليلي بنفسجي', sky: 'سماوي', gold: 'ذهبي داكن', rose: 'وردي', emerald: 'أخضر زمردي', day: 'نهاري فاتح' };
+  ar.ui.themeHint = 'الثيم بيتحفظ على جهازك وبيتطبق على كل الشاشات.';
+  en.ui.catExplain = {
+    emotional: 'How well your hearts read each other: Moon, Venus and Ascendant.',
+    passion: 'Attraction and pace: Mars, Venus and Pluto.',
+    mind: 'Words and thought: Mercury and Moon — do you speak the same language.',
+    stability: 'Stability: Saturn, Jupiter and the Node — who holds when it gets real.',
+    friction: 'Friction: hard angles between Mars, Saturn and Pluto — lower is calmer.'
+  };
+  en.ui.compositeExplain = 'The composite describes the relationship as a third entity: its Sun is the relationship aim, its Moon its feeling, its Ascendant how it looks from outside.';
+  en.ui.forecastExplain = 'Each line is a transiting planet making an aspect to a point in one of your charts; the date is the exact hit.';
+  en.ui.scoreWhyExplain = 'The strongest aspects behind the score, ordered by weight.';
+  en.ui.installTitle = 'Install Falak';
+  en.ui.resetChart = 'Clear the saved chart';
+  en.ui.resetConfirm = 'Remove your chart from this device?';
+  en.ui.theme = 'Theme';
+  en.ui.themeNames = { night: 'Night violet', sky: 'Sky blue', gold: 'Dark gold', rose: 'Rose', emerald: 'Emerald', day: 'Light day' };
+  en.ui.themeHint = 'The theme is saved on your device and applies to every screen.';
+})();
+
+(function () {
+  var ar = window.FALAK_TEXT.ar, en = window.FALAK_TEXT.en;
+  ar.ui.navPeople = 'الناس في حياتي';
+  ar.ui.peopleTitle = 'الناس في حياتي';
+  ar.ui.peopleEmpty = 'لسه مفيش حد. ضيفي شخص وهتلاقي خريطته والتوافق بينكم وأهم تأثيرات النهاردة.';
+  ar.ui.addPerson = 'ضيفي شخص';
+  ar.ui.editPerson = 'تعديل';
+  ar.ui.deletePerson = 'حذف';
+  ar.ui.savePerson = 'حفظ';
+  ar.ui.cancel = 'إلغاء';
+  ar.ui.relation = 'العلاقة';
+  ar.ui.personName = 'الاسم';
+  ar.ui.openPerson = 'افتحي';
+  ar.ui.backToList = 'رجوع للناس';
+  ar.ui.personChart = 'خريطته';
+  ar.ui.personSyn = 'بينك وبينه';
+  ar.ui.personToday = 'أهم ٣ تأثيرات النهاردة عليه';
+  ar.ui.personRelation = 'تأثير النهاردة على العلاقة';
+  ar.ui.deleteConfirm = 'تحذفي الشخص ده من جهازك؟';
+  ar.ui.relations = ['شريك', 'أم', 'أب', 'ابن', 'ابنة', 'صديق', 'زميل', 'حبيب', 'قريب'];
+  ar.ui.needChartFirst = 'اعملي خريطتك الأول عشان نقارن.';
+  en.ui.navPeople = 'People';
+  en.ui.peopleTitle = 'People in my life';
+  en.ui.peopleEmpty = 'Nobody yet. Add someone and you get their chart, your compatibility, and today’s main influences.';
+  en.ui.addPerson = 'Add a person';
+  en.ui.editPerson = 'Edit';
+  en.ui.deletePerson = 'Delete';
+  en.ui.savePerson = 'Save';
+  en.ui.cancel = 'Cancel';
+  en.ui.relation = 'Relationship';
+  en.ui.personName = 'Name';
+  en.ui.openPerson = 'Open';
+  en.ui.backToList = 'Back to people';
+  en.ui.personChart = 'Their chart';
+  en.ui.personSyn = 'Between you';
+  en.ui.personToday = 'Today’s top 3 for them';
+  en.ui.personRelation = 'Today on the relationship';
+  en.ui.deleteConfirm = 'Delete this person from your device?';
+  en.ui.relations = ['Partner', 'Mother', 'Father', 'Son', 'Daughter', 'Friend', 'Colleague', 'Lover', 'Relative'];
+  en.ui.needChartFirst = 'Cast your own chart first so we can compare.';
+})();

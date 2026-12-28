@@ -20,6 +20,8 @@
   function aspectName(k) { var a = L().aspects[k]; return a ? a.name : k; }
   function aspectGlyph(k) { var a = L().aspects[k]; return a ? a.glyph : ''; }
   function houseName(n) { return L().houses[(n - 1 + 12) % 12].name; }
+  function phaseName(phase) { var ph = L().phases[phase.index]; return ph ? ph.name : phase.name; }
+  function phaseLine(phase) { var ph = L().phases[phase.index]; return ph ? ph.line : ''; }
   function dms(x) {
     x = ((x % 360) + 360) % 360;
     var d = Math.floor(x), m = Math.round((x - d) * 60);
@@ -61,9 +63,9 @@
       hour: +tp[0], minute: +tp[1],
       lat: parseFloat(form.lat.value), lon: parseFloat(form.lon.value),
       tz: form.tz.value || 'Africa/Cairo',
-      system: form.system.value,
+      system: form.system ? form.system.value : 'placidus',
       unknownTime: unknown,
-      name: form.name.value || '',
+      name: form.name ? (form.name.value || '') : '',
       place: form.placeLabel ? form.placeLabel.value : ''
     };
     if (isNaN(inp.lat) || isNaN(inp.lon)) return null;
@@ -224,13 +226,19 @@
       '</div><table class="tbl"><thead><tr><th>#</th><th>' + esc(l.ui.houseCusp) + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
-  function aspectsTableHtml(aspects, limit) {
+  function aspectsTableHtml(aspects, limit, explain) {
     var l = L();
     if (!aspects.length) return '<p class="muted">' + esc(l.ui.emptyList) + '</p>';
     var rows = aspects.slice(0, limit || 40).map(function (a) {
       var color = { conjunction: 'gold', opposition: 'red', square: 'orange', trine: 'blue', sextile: 'teal' }[a.aspect] || 'muted';
+      var extra = '';
+      if (explain) {
+        var pt = pairText(a.a, a.b);
+        var txt = (pt ? pt + ' ' : '') + (l.aspects[a.aspect] ? l.aspects[a.aspect].flavor : '');
+        extra = '<tr class="expl"><td colspan="4">' + esc(txt) + '</td></tr>';
+      }
       return '<tr><td>' + esc(planetName(a.a)) + '</td><td class="asp ' + color + '">' + esc(aspectGlyph(a.aspect)) + ' ' + esc(aspectName(a.aspect)) +
-        '</td><td>' + esc(planetName(a.b)) + '</td><td class="num">' + a.orb + '°</td></tr>';
+        '</td><td>' + esc(planetName(a.b)) + '</td><td class="num">' + a.orb + '°</td></tr>' + extra;
     }).join('');
     return '<table class="tbl"><thead><tr><th></th><th>' + esc(l.ui.aspects) + '</th><th></th><th>' + esc(l.ui.orb) + '</th></tr></thead><tbody>' + rows + '</tbody></table>';
   }
@@ -384,7 +392,7 @@
     var phase = E.moonPhase(t.bodies[0].lon, moon.lon);
     var moonLine = (APP.lang === 'ar'
       ? 'القمر النهاردة في ' + signName(moon.sign) + '، وبيعدّي بيتك ' + moonHouse + ' — ' + l.houses[moonHouse - 1].field + '. وطوره ' + phase.name + '.'
-      : 'The Moon is in ' + signName(moon.sign) + ', crossing your house ' + moonHouse + ' — ' + l.houses[moonHouse - 1].field + '. Phase: ' + phase.name + '.');
+      : 'The Moon is in ' + signName(moon.sign) + ', crossing your house ' + moonHouse + ' — ' + l.houses[moonHouse - 1].field + '. Phase: ' + phaseName(phase) + '.');
     var close = l.daily.close[dayIdx % l.daily.close.length];
     return { lines: lines, moonLine: moonLine, close: close };
   }
@@ -546,7 +554,8 @@
       var k = u.date.getFullYear() + '-' + (u.date.getMonth() + 1);
       (groups[k] = groups[k] || []).push(u);
     });
-    var html = '<div class="card"><div class="card-title">' + esc(l.ui.forecast) + '</div>';
+    var html = '<div class="card"><div class="card-title">' + esc(l.ui.forecast) + '</div>' +
+      '<p class="muted small">' + esc(l.ui.forecastExplain) + '</p>';
     var keys = Object.keys(groups).sort();
     if (!keys.length) html += '<p class="muted">' + esc(l.ui.emptyList) + '</p>';
     keys.forEach(function (k) {
@@ -555,7 +564,7 @@
       var rows = groups[k].slice(0, 7).map(function (u, idx) {
         var day = u.date.toLocaleDateString(APP.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'short' });
         var who = u.who === 'A' ? l.ui.herChart : l.ui.hisChart;
-        var pt = idx < 2 ? pairText(u.body, u.natal) : null;
+        var pt = pairText(u.body, u.natal);
         return '<li><span class="date">' + esc(day) + '</span><span class="who">' + esc(who) + '</span>' +
           esc(planetName(u.body)) + ' ' + esc(aspectGlyph(u.aspect)) + ' ' + esc(planetName(u.natal)) +
           (pt ? ' <span class="muted">— ' + esc(pt) + '</span>' : '') + '</li>';
@@ -625,9 +634,11 @@
         '<div class="pct"><b>' + sc.overall.percent + '%</b><div class="score-bar"><span style="width:' + sc.overall.percent + '%"></span></div></div>' +
         '<p class="note">' + esc(l.ui.disclaimerScore) + '</p>' +
         '<div class="card-title sub2">' + esc(l.ui.scoreBreakdown) + '</div>' +
+        '<p class="muted small">' + esc(l.ui.scoreWhyExplain) + '</p>' +
         '<div class="cats">' + sc.categories.map(function (c) {
           return '<div class="cat"><span class="cat-lbl">' + esc(l.scoreCats[c.key] || c.key) + '</span>' +
-            '<div class="cat-bar"><span style="width:' + c.percent + '%"></span></div><b>' + c.percent + '%</b></div>';
+            '<div class="cat-bar"><span style="width:' + c.percent + '%"></span></div><b>' + c.percent + '%</b></div>' +
+            '<div class="cat-note">' + esc((l.ui.catExplain || {})[c.key] || '') + '</div>';
         }).join('') + '</div>' +
         '<ul class="why">' + sc.overall.top.map(function (t) {
           var a = t.aspect;
@@ -635,9 +646,9 @@
             ' <span class="muted">(' + esc(aspectName(a.aspect)) + ' · ' + a.orb + '°)</span></li>';
         }).join('') + '</ul></div>';
       html += '<div class="card"><div class="card-title">' + esc(l.ui.crossAspects) + '</div>' +
-        aspectsTableHtml(syn.aspects.slice(0, 30), 30) + '</div>';
+        aspectsTableHtml(syn.aspects.slice(0, 12), 12, true) + '</div>';
       html += '<div class="card"><div class="card-title">' + esc(l.ui.composite) + '</div>' +
-        '<p class="muted small">' + esc(l.ui.compositeHint) + '</p>' +
+        '<p class="muted small">' + esc(l.ui.compositeHint) + ' ' + esc(l.ui.compositeExplain) + '</p>' +
         '<div class="moon-line"><span class="big">☉</span><b>' + esc(posText(comp.bodies[0].lon)) + '</b>' +
         '<span class="muted">☽ ' + esc(posText(comp.bodies[1].lon)) + ' · AC ' + esc(posText(comp.asc)) + '</span></div>' +
         aspectsTableHtml(comp.aspects.slice(0, 10), 10) + '</div>';
@@ -657,6 +668,128 @@
   window.FalakApp.todayScreen = todayScreen;
   window.FalakApp.synScreen = synScreen;
   window.FalakApp.synReading = synReading;
+
+
+  /* ---------- الناس في حياتي ---------- */
+  function peopleList() {
+    var raw = LS.get('people') || [];
+    return raw.map(function (p) {
+      try { p.chart = E.chart(p.input); } catch (e) { p.chart = null; }
+      return p;
+    });
+  }
+  function savePeople(list) {
+    LS.set('people', list.map(function (p) { return { id: p.id, name: p.name, relation: p.relation, input: p.input }; }));
+  }
+
+  function personFormHtml(p) {
+    var l = L();
+    var rels = (l.ui.relations || []).map(function (r) {
+      return '<option value="' + esc(r) + '"' + (p && p.relation === r ? ' selected' : '') + '>' + esc(r) + '</option>';
+    }).join('');
+    var vals = p ? p.input : {};
+    return '<form class="card form" id="personForm" autocomplete="off">' +
+      '<div class="row two"><label>' + esc(l.ui.personName) + '<input name="name" type="text" value="' + esc(p ? p.name : '') + '" required></label>' +
+      '<label>' + esc(l.ui.relation) + '<select name="relation">' + rels + '</select></label></div>' +
+      '<div class="row two"><label>' + esc(l.ui.birthDate) + '<input name="date" type="date" required value="' + esc(vals.year ? vals.year + '-' + pad(vals.month) + '-' + pad(vals.day) : '') + '"></label>' +
+      '<label>' + esc(l.ui.birthTime) + '<input name="time" type="time" value="' + esc(vals.year ? pad(vals.hour) + ':' + pad(vals.minute) : '') + '"></label></div>' +
+      '<label class="check"><input name="unknown" type="checkbox"' + (vals.unknownTime ? ' checked' : '') + '> ' + esc(l.ui.unknownTime) + '</label>' +
+      '<div class="row"><label>' + esc(l.ui.place) + '<input name="citySearch" type="search" placeholder="' + esc(l.ui.searchCity) + '"></label>' +
+      '<div class="city-list" id="personCities">' + cityOptions('').map(function (c) {
+        return '<button type="button" class="city-item" data-lat="' + c[2] + '" data-lon="' + c[3] + '" data-tz="' + c[4] + '">' + esc(APP.lang === 'en' ? c[1] : c[0]) + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="row two"><label>' + esc(l.ui.lat) + '<input name="lat" type="number" step="0.0001" value="' + esc(vals.lat != null ? vals.lat : 30.0444) + '" required></label>' +
+      '<label>' + esc(l.ui.lon) + '<input name="lon" type="number" step="0.0001" value="' + esc(vals.lon != null ? vals.lon : 31.2357) + '" required></label></div>' +
+      '<div class="row"><label>' + esc(l.ui.tz) + '<select name="tz">' + tzList().map(function (z) {
+        return '<option value="' + esc(z) + '"' + ((vals.tz || 'Africa/Cairo') === z ? ' selected' : '') + '>' + esc(z) + '</option>';
+      }).join('') + '</select></label></div>' +
+      '<div class="row two"><button class="btn primary" type="submit">' + esc(l.ui.savePerson) + '</button>' +
+      '<button class="btn ghost" type="button" id="cancelPerson">' + esc(l.ui.cancel) + '</button></div>' +
+      '</form>';
+  }
+
+  function peopleScreen() {
+    var l = L();
+    if (!APP.chart) {
+      return '<h2 class="screen-title">' + esc(l.ui.peopleTitle) + '</h2><p class="muted">' + esc(l.ui.needChartFirst) + '</p>';
+    }
+    var people = peopleList();
+    if (APP.personEditing) {
+      var editing = APP.personEditing === 'new' ? null : people.filter(function (p) { return p.id === APP.personEditing; })[0];
+      return '<h2 class="screen-title">' + esc(editing ? l.ui.editPerson : l.ui.addPerson) + '</h2>' + personFormHtml(editing);
+    }
+    if (APP.personId) {
+      var p = people.filter(function (x) { return x.id === APP.personId; })[0];
+      if (p && p.chart) return personDetailHtml(p);
+    }
+    var html = '<h2 class="screen-title">' + esc(l.ui.peopleTitle) + '</h2>';
+    if (!people.length) {
+      html += '<div class="card"><p class="muted">' + esc(l.ui.peopleEmpty) + '</p></div>';
+    } else {
+      html += people.map(function (p) {
+        var sun = p.chart ? posText(p.chart.bodies[0].lon) : '';
+        var moon = p.chart ? posText(p.chart.bodies[1].lon) : '';
+        var score = p.chart ? E.synastryScore(APP.chart, p.chart).overall.percent : null;
+        return '<div class="card person-row"><div class="person-head"><b>' + esc(p.name) + '</b>' +
+          '<span class="pill">' + esc(p.relation || '') + '</span>' +
+          (score != null ? '<span class="pct-mini">' + score + '%</span>' : '') + '</div>' +
+          '<div class="muted small">☉ ' + esc(sun) + ' · ☽ ' + esc(moon) + '</div>' +
+          '<div class="person-actions">' +
+          '<button class="btn tiny ghost" data-open="' + p.id + '">' + esc(l.ui.openPerson) + '</button>' +
+          '<button class="btn tiny ghost" data-edit="' + p.id + '">' + esc(l.ui.editPerson) + '</button>' +
+          '<button class="btn tiny ghost" data-del="' + p.id + '">' + esc(l.ui.deletePerson) + '</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    html += '<button class="btn primary" id="addPerson" type="button">' + esc(l.ui.addPerson) + '</button>';
+    return html;
+  }
+
+  function personDetailHtml(p) {
+    var l = L(), c = p.chart, mine = APP.chart;
+    var sc = E.synastryScore(mine, c);
+    var now = new Date();
+    var t = E.transits(c, now);
+    var weights = { Jupiter: 1.4, Saturn: 1.3, Pluto: 1.2, Venus: 1.2, Mars: 1.1, Neptune: 1.0, Uranus: 0.9, Sun: 0.9, NorthNode: 0.85, Mercury: 0.8, Chiron: 0.7 };
+    var top = t.aspects.filter(function (a) { return a.transiting !== 'Moon'; })
+      .map(function (a) { return { a: a, w: (weights[a.transiting] || 0.5) * Math.max(0, 1 - a.orb / 8) }; })
+      .sort(function (x, y) { return y.w - x.w; });
+    var seen = {}, picked = [];
+    top.forEach(function (s) { if (seen[s.a.transiting] || picked.length >= 3) return; seen[s.a.transiting] = 1; picked.push(s.a); });
+    // تأثير على العلاقة: كوكب عابر بيلامس الاتنين
+    var relHits = [];
+    t.aspects.forEach(function (a) {
+      if (relHits.length >= 3) return;
+      var onMe = mine.bodies.filter(function (b) { return b.key === a.natal; })[0];
+      if (!onMe) return;
+      var same = E.aspectBetween(a.transLon, onMe.lon, 1);
+      if (same && ['Sun', 'Moon', 'Venus', 'Mars', 'Asc'].indexOf(a.natal) >= 0) {
+        var k = a.transiting + a.natal;
+        if (relHits.filter(function (x) { return x.k === k; }).length) return;
+        relHits.push({ k: k, text: planetName(a.transiting) + ' ' + aspectGlyph(a.aspect) + ' ' + planetName(a.natal) + ' عند الاتنين' });
+      }
+    });
+    var html = '<h2 class="screen-title">' + esc(p.name) + ' · ' + esc(p.relation || '') + '</h2>' +
+      '<div class="summary card"><div class="summary-grid">' +
+      '<div><span class="lbl">' + esc(l.ui.sun) + '</span><b>' + esc(posText(c.bodies[0].lon)) + '</b></div>' +
+      '<div><span class="lbl">' + esc(l.ui.moon) + '</span><b>' + esc(posText(c.bodies[1].lon)) + '</b></div>' +
+      '<div><span class="lbl">' + esc(l.ui.asc) + '</span><b>' + esc(posText(c.asc)) + '</b></div>' +
+      '<div><span class="lbl">' + esc(l.ui.scoreTitle) + '</span><b>' + sc.overall.percent + '%</b></div>' +
+      '</div></div>' +
+      '<div class="card wheel-card">' + wheelSVG(c, { label: l.ui.personChart }) + '</div>' +
+      '<div class="card"><div class="card-title">' + esc(l.ui.personToday) + '</div>' +
+      (picked.length ? '<ul class="ev">' + picked.map(function (a) {
+        var pt = pairText(a.transiting, a.natal);
+        return '<li><span class="who">' + esc(planetName(a.transiting)) + ' ' + esc(aspectGlyph(a.aspect)) + '</span>' +
+          esc((l.possessive || {})[a.natal] || planetName(a.natal)) + ' <span class="muted">' + a.orb + '°' + (pt ? ' — ' + esc(pt) : '') + '</span></li>';
+      }).join('') + '</ul>' : '<p class="muted">' + esc(l.ui.emptyList) + '</p>') + '</div>' +
+      '<div class="card"><div class="card-title">' + esc(l.ui.personRelation) + '</div>' +
+      (relHits.length ? '<ul class="ev">' + relHits.map(function (r) { return '<li>' + esc(r.text) + '</li>'; }).join('') + '</ul>' : '<p class="muted">' + esc(l.ui.emptyList) + '</p>') + '</div>' +
+      '<div class="card"><div class="card-title">' + esc(l.ui.personSyn) + '</div>' +
+      aspectsTableHtml(E.synastry(mine, c).aspects.slice(0, 8), 8, true) + '</div>' +
+      '<button class="btn ghost" id="backPeople" type="button">' + esc(l.ui.backToList) + '</button>';
+    return html;
+  }
 
   /* ---------- شاشة المعاني ---------- */
   function learnScreen() {
@@ -683,18 +816,39 @@
     return html;
   }
 
+  var THEMES = [
+    { key: 'night', dot: 'linear-gradient(135deg,#241a52,#e8c37a)' },
+    { key: 'sky', dot: 'linear-gradient(135deg,#0c3a5c,#7fd4ff)' },
+    { key: 'gold', dot: 'linear-gradient(135deg,#2c2415,#d9a94e)' },
+    { key: 'rose', dot: 'linear-gradient(135deg,#3a1730,#e8a0b8)' },
+    { key: 'emerald', dot: 'linear-gradient(135deg,#0b3a2c,#7fe3b0)' },
+    { key: 'day', dot: 'linear-gradient(135deg,#f2e9d8,#a9791f)' }
+  ];
+  function applyTheme(key) {
+    APP.theme = key || 'night';
+    document.documentElement.setAttribute('data-theme', APP.theme);
+    LS.set('theme', APP.theme);
+  }
+
   function aboutScreen() {
     var l = L();
+    var themeBtns = THEMES.map(function (t) {
+      return '<button type="button" class="theme-btn' + (APP.theme === t.key ? ' on' : '') + '" data-theme-key="' + t.key + '">' +
+        '<span class="theme-dot" style="background:' + t.dot + '"></span>' + esc((l.ui.themeNames || {})[t.key] || t.key) + '</button>';
+    }).join('');
     return '<h2 class="screen-title">' + esc(l.ui.aboutTitle) + '</h2>' +
-      '<div class="card"><p>' + esc(l.ui.disclaimer) + '</p></div>' +
-      '<div class="card"><div class="card-title">' + esc(l.ui.install) + '</div><p class="muted">' + esc(l.ui.installHint) + '</p>' +
+      '<div class="card"><div class="card-title">' + esc(l.ui.theme) + '</div>' +
+      '<p class="muted small">' + esc(l.ui.themeHint) + '</p><div class="theme-grid">' + themeBtns + '</div></div>' +
+      '<div class="card"><div class="card-title">' + esc(l.ui.installTitle) + '</div><p class="muted small">' + esc(l.ui.installHint) + '</p>' +
       '<button class="btn primary" id="installBtn" type="button">' + esc(l.ui.install) + '</button></div>' +
+      (APP.chart ? '<div class="card"><button class="btn ghost" id="resetChart" type="button">' + esc(l.ui.resetChart) + '</button></div>' : '') +
+      '<div class="card"><p>' + esc(l.ui.disclaimer) + '</p></div>' +
       '<div class="card"><div class="card-title">' + esc(l.ui.credits) + '</div>' +
       '<p class="muted small">Chiron: JPL SBDB elements (solution 171) · houses: Placidus solved numerically, whole sign · DST: IANA time-zone data via Intl.</p></div>';
   }
 
   /* ---------- التوجيه ---------- */
-  var SCREENS = { chart: chartScreen, today: todayScreen, obs: obsScreen, syn: synScreen, learn: learnScreen, about: aboutScreen };
+  var SCREENS = { chart: chartScreen, today: todayScreen, people: peopleScreen, obs: obsScreen, syn: synScreen, learn: learnScreen, about: aboutScreen };
   function render() {
     var view = $('#view');
     if (!view) return;
@@ -706,7 +860,7 @@
       b.classList.toggle('active', b.dataset.tab === APP.tab);
     });
     var lb = $('#langBtn'); if (lb) lb.textContent = L().ui.lang;
-    var labels = { chart: L().ui.navChart, today: L().ui.navToday, obs: L().ui.navObs, syn: L().ui.navSyn, learn: L().ui.navLearn, about: L().ui.navAbout };
+    var labels = { chart: L().ui.navChart, today: L().ui.navToday, people: L().ui.navPeople, obs: L().ui.navObs, syn: L().ui.navSyn, learn: L().ui.navLearn, about: L().ui.navAbout };
     document.querySelectorAll('.tab').forEach(function (b) {
       var sp = b.querySelector('span');
       if (sp && labels[b.dataset.tab]) sp.textContent = labels[b.dataset.tab];
@@ -786,6 +940,68 @@
     var rc = document.getElementById('relConcern');
     if (rt) rt.addEventListener('change', function () { APP.relType = rt.value; render(); });
     if (rc) rc.addEventListener('change', function () { APP.concern = rc.value; render(); });
+    document.querySelectorAll('.theme-btn').forEach(function (b) {
+      b.addEventListener('click', function () { applyTheme(b.dataset.themeKey); render(); });
+    });
+    var pf = document.getElementById('personForm');
+    if (pf) {
+      wireCityList(pf, 'personCities');
+      pf.addEventListener('click', function (ev) {
+        var btn = ev.target.closest('.city-item'); if (!btn) return;
+        pf.querySelector('[name=lat]').value = btn.dataset.lat;
+        pf.querySelector('[name=lon]').value = btn.dataset.lon;
+        var tzs = pf.querySelector('[name=tz]');
+        if (tzs) {
+          if (!Array.prototype.some.call(tzs.options, function (o) { return o.value === btn.dataset.tz; })) {
+            var o = document.createElement('option'); o.value = btn.dataset.tz; o.textContent = btn.dataset.tz; tzs.appendChild(o);
+          }
+          tzs.value = btn.dataset.tz;
+        }
+      });
+      pf.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var input = buildInputFromForm(pf);
+        if (!input) return;
+        var list = LS.get('people') || [];
+        var rec = {
+          id: (APP.personEditing && APP.personEditing !== 'new') ? APP.personEditing : 'p' + Date.now(),
+          name: pf.querySelector('[name=name]').value || '', relation: pf.querySelector('[name=relation]').value || '',
+          input: input
+        };
+        var idx = list.map(function (x) { return x.id; }).indexOf(rec.id);
+        if (idx >= 0) list[idx] = rec; else list.push(rec);
+        savePeople(list);
+        APP.personEditing = null; APP.personId = rec.id;
+        render();
+      });
+    }
+    var cp = document.getElementById('cancelPerson');
+    if (cp) cp.addEventListener('click', function () { APP.personEditing = null; render(); });
+    var ap = document.getElementById('addPerson');
+    if (ap) ap.addEventListener('click', function () { APP.personEditing = 'new'; APP.personId = null; render(); });
+    var bp = document.getElementById('backPeople');
+    if (bp) bp.addEventListener('click', function () { APP.personId = null; render(); });
+    document.querySelectorAll('[data-open]').forEach(function (b) {
+      b.addEventListener('click', function () { APP.personId = b.dataset.open; render(); });
+    });
+    document.querySelectorAll('[data-edit]').forEach(function (b) {
+      b.addEventListener('click', function () { APP.personEditing = b.dataset.edit; APP.personId = null; render(); });
+    });
+    document.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!confirm(L().ui.deleteConfirm)) return;
+        var list = (LS.get('people') || []).filter(function (x) { return x.id !== b.dataset.del; });
+        savePeople(list);
+        if (APP.personId === b.dataset.del) APP.personId = null;
+        render();
+      });
+    });
+    var rs = document.getElementById('resetChart');
+    if (rs) rs.addEventListener('click', function () {
+      if (!confirm(L().ui.resetConfirm)) return;
+      APP.chart = null; try { localStorage.removeItem('falak.chart'); } catch (e) {}
+      APP.tab = 'chart'; render();
+    });
     var ib = document.getElementById('installBtn');
     if (ib) ib.addEventListener('click', function () {
       if (window.__installPrompt) { window.__installPrompt.prompt(); window.__installPrompt = null; }
@@ -800,6 +1016,7 @@
 
   function init() {
     APP.lang = LS.get('lang') || 'ar';
+    applyTheme(LS.get('theme') || 'night');
     var saved = LS.get('chart');
     if (saved && saved.input) {
       try { APP.chart = E.chart(saved.input); } catch (e) { APP.chart = null; }
@@ -829,9 +1046,9 @@
     APP: APP, wheelSVG: wheelSVG, buildInputFromForm: buildInputFromForm, chartSummaryHtml: chartSummaryHtml,
     chartReading: chartReading, formHtml: formHtml, aspectsTableHtml: aspectsTableHtml, readingHtml: readingHtml,
     planetsTableHtml: planetsTableHtml, housesTableHtml: housesTableHtml, chartScreen: chartScreen,
-    todayScreen: todayScreen, dailyMessage: dailyMessage, obsScreen: obsScreen, synScreen: synScreen, synReading: synReading, pairText: pairText,
+    todayScreen: todayScreen, dailyMessage: dailyMessage, peopleScreen: peopleScreen, obsScreen: obsScreen, synScreen: synScreen, synReading: synReading, pairText: pairText,
     posText: posText, signName: signName, planetName: planetName, houseName: houseName, dms: dms,
-    render: function () { render(); }
+    applyTheme: applyTheme, render: function () { render(); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
