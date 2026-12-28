@@ -1,4 +1,4 @@
-const CACHE = 'falak-v2';
+const CACHE = 'falak-v3';
 const ASSETS = ['./', './index.html', './styles.css', './falak-app.js', './falak-engine.js', './falak-text.js', './falak-cities.js', './astronomy.browser.min.js', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));

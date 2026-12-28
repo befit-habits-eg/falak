@@ -346,6 +346,55 @@
     return html;
   }
 
+
+  /* ---------- شاشة المرصد ---------- */
+  function obsScreen() {
+    var l = L(), now = new Date();
+    function fmt(d) { return d.toLocaleDateString(APP.lang === 'ar' ? 'ar-EG' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    function fmtTime(d) { return d.toLocaleTimeString(APP.lang === 'ar' ? 'ar-EG' : 'en-GB', { hour: '2-digit', minute: '2-digit' }); }
+    var html = '<h2 class="screen-title">' + esc(l.ui.obsTitle) + '</h2>' +
+      '<div class="card"><p class="muted small">' + esc(l.ui.obsNote) + '</p></div>';
+
+    var quarters = E.moonQuarters(now, 4);
+    html += '<div class="card"><div class="card-title">' + esc(l.ui.moonQuarters) + '</div><ul class="ev">' +
+      quarters.map(function (q) {
+        return '<li><span class="date">' + esc(fmt(q.date)) + '</span><span class="who">' + esc(l.ui.quarterNames[q.quarter]) + '</span>' +
+          '<span class="muted">' + esc(fmtTime(q.date)) + '</span></li>';
+      }).join('') + '</ul></div>';
+
+    var seasons = E.nextSeasons(now, 4);
+    html += '<div class="card"><div class="card-title">' + esc(l.ui.seasons) + '</div><ul class="ev">' +
+      seasons.map(function (s) {
+        return '<li><span class="date">' + esc(fmt(s.date)) + '</span>' + esc(l.ui.seasonNames[s.key] || s.key) + '</li>';
+      }).join('') + '</ul></div>';
+
+    var retroNow = E.currentRetro(now);
+    var wins = E.retroWindows(now, 210);
+    html += '<div class="card"><div class="card-title">' + esc(l.ui.retroTitle) + '</div>' +
+      '<div class="moon-line"><span class="pill">' + esc(l.ui.retroNow) + '</span>' +
+      (retroNow.length ? '<b>' + retroNow.map(planetName).join(' · ') + '</b>' : '<span class="muted">' + esc(l.ui.retroNone) + '</span>') + '</div>' +
+      '<div class="card-title sub2">' + esc(l.ui.retroNext) + '</div><ul class="ev">' +
+      wins.slice(0, 8).map(function (w) {
+        return '<li><span class="date">' + esc(fmt(w.start)) + '</span>' + esc(planetName(w.body)) +
+          ' <span class="muted">' + (w.end ? '→ ' + esc(fmt(w.end)) : (w.start <= now ? esc(l.ui.nowRunning) : '')) + '</span></li>';
+      }).join('') + '</ul></div>';
+
+    var conj = E.conjunctions(now, 90, 3);
+    html += '<div class="card"><div class="card-title">' + esc(l.ui.conjTitle) + ' <span class="muted small">' + esc(l.ui.conjHint) + '</span></div>' +
+      (conj.length ? '<ul class="ev">' + conj.slice(0, 10).map(function (c) {
+        return '<li><span class="date">' + esc(fmt(c.date)) + '</span>' + esc(planetName(c.a)) + ' ☌ ' + esc(planetName(c.b)) +
+          ' <span class="muted">' + c.orb + '°</span></li>';
+      }).join('') + '</ul>' : '<p class="muted">' + esc(l.ui.emptyList) + '</p>') + '</div>';
+
+    var ecl = E.eclipses(now, 2);
+    html += '<div class="card"><div class="card-title">' + esc(l.ui.eclipseTitle) + '</div><ul class="ev">' +
+      ecl.map(function (e) {
+        return '<li><span class="date">' + esc(fmt(e.date)) + '</span>' + esc(l.ui.eclipseKinds[e.kind]) + ' ' +
+          esc(l.ui.eclipseTypes[e.type] || e.type) + '</li>';
+      }).join('') + '</ul></div>';
+    return html;
+  }
+
   /* ---------- شاشة التوافق ---------- */
   function synReading(a, b, syn, comp, relType, concern) {
     var l = L(), out = [];
@@ -603,7 +652,7 @@
   }
 
   /* ---------- التوجيه ---------- */
-  var SCREENS = { chart: chartScreen, today: todayScreen, syn: synScreen, learn: learnScreen, about: aboutScreen };
+  var SCREENS = { chart: chartScreen, today: todayScreen, obs: obsScreen, syn: synScreen, learn: learnScreen, about: aboutScreen };
   function render() {
     var view = $('#view');
     if (!view) return;
@@ -615,7 +664,7 @@
       b.classList.toggle('active', b.dataset.tab === APP.tab);
     });
     var lb = $('#langBtn'); if (lb) lb.textContent = L().ui.lang;
-    var labels = { chart: L().ui.navChart, today: L().ui.navToday, syn: L().ui.navSyn, learn: L().ui.navLearn, about: L().ui.navAbout };
+    var labels = { chart: L().ui.navChart, today: L().ui.navToday, obs: L().ui.navObs, syn: L().ui.navSyn, learn: L().ui.navLearn, about: L().ui.navAbout };
     document.querySelectorAll('.tab').forEach(function (b) {
       var sp = b.querySelector('span');
       if (sp && labels[b.dataset.tab]) sp.textContent = labels[b.dataset.tab];
@@ -738,7 +787,7 @@
     APP: APP, wheelSVG: wheelSVG, buildInputFromForm: buildInputFromForm, chartSummaryHtml: chartSummaryHtml,
     chartReading: chartReading, formHtml: formHtml, aspectsTableHtml: aspectsTableHtml, readingHtml: readingHtml,
     planetsTableHtml: planetsTableHtml, housesTableHtml: housesTableHtml, chartScreen: chartScreen,
-    todayScreen: todayScreen, synScreen: synScreen, synReading: synReading, pairText: pairText,
+    todayScreen: todayScreen, obsScreen: obsScreen, synScreen: synScreen, synReading: synReading, pairText: pairText,
     posText: posText, signName: signName, planetName: planetName, houseName: houseName, dms: dms,
     render: function () { render(); }
   };

@@ -234,6 +234,95 @@
     return out;
   }
 
+  /* ---------- المرصد: ظواهر فلكية محسوبة ---------- */
+  function moonQuarters(from, count) {
+    var out = [];
+    var q = A.SearchMoonQuarter(from);
+    for (var i = 0; i < (count || 4); i++) {
+      out.push({ date: q.time.date, quarter: q.quarter }); // 0=new,1=first,2=full,3=last
+      q = A.NextMoonQuarter(q);
+    }
+    return out;
+  }
+
+  function nextSeasons(from, count) {
+    var year = from.getFullYear(), out = [];
+    for (var y = year; y <= year + 1; y++) {
+      var s = A.Seasons(y);
+      [['mar_equinox', 'equinox'], ['jun_solstice', 'solstice'], ['sep_equinox', 'equinox'], ['dec_solstice', 'solstice']].forEach(function (pair) {
+        var t = s[pair[0]];
+        if (t && t.date > from) out.push({ date: t.date, kind: pair[1], key: pair[0] });
+      });
+    }
+    out.sort(function (a, b) { return a.date - b.date; });
+    return out.slice(0, count || 4);
+  }
+
+  // فترات التراجع: لكل كوكب، بداية/نهاية التراجع خلال نافذة أيام
+  function retroWindows(from, days) {
+    var keys = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'];
+    var out = [];
+    keys.forEach(function (k) {
+      var prev = null, prevT = null, cur = null;
+      for (var d = 0; d <= days; d += 1) {
+        var t = new Date(from.getTime() + d * 86400000);
+        var sp = speedOf(k, t);
+        var retro = sp < 0;
+        if (prev !== null && retro !== prev) {
+          var when = new Date(t.getTime() - 43200000);
+          if (retro) cur = { body: k, start: when };
+          else if (cur) { cur.end = when; out.push(cur); cur = null; }
+        }
+        prev = retro; prevT = t;
+      }
+      if (cur) { cur.end = null; out.push(cur); }
+    });
+    out.sort(function (a, b) { return a.start - b.start; });
+    return out;
+  }
+
+  function currentRetro(date) {
+    var keys = ['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto', 'Chiron'];
+    return keys.filter(function (k) { return speedOf(k, date) < 0; });
+  }
+
+  // اقترانات بين الكواكب (أقل من أورب معيّن) خلال نافذة أيام
+  function conjunctions(from, days, orb) {
+    orb = orb || 3;
+    var keys = ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+    var out = [];
+    for (var i = 0; i < keys.length; i++) {
+      for (var j = i + 1; j < keys.length; j++) {
+        var best = null;
+        for (var d = 0; d <= days; d += 1) {
+          var t = new Date(from.getTime() + d * 86400000);
+          var sep = Math.abs(norm180(bodyLongitude(keys[i], t) - bodyLongitude(keys[j], t)));
+          if (sep < orb && (!best || sep < best.sep)) best = { sep: sep, date: t, a: keys[i], b: keys[j] };
+        }
+        if (best) out.push({ a: best.a, b: best.b, date: best.date, orb: +best.sep.toFixed(2) });
+      }
+    }
+    out.sort(function (a, b) { return a.date - b.date; });
+    return out;
+  }
+
+  function eclipses(from, count) {
+    var out = [], t = from;
+    for (var i = 0; i < (count || 2); i++) {
+      var le = A.SearchLunarEclipse(t);
+      out.push({ kind: 'lunar', date: le.peak.date, type: le.kind, obscuration: le.obscuration });
+      t = new Date(le.peak.date.getTime() + 10 * 86400000);
+    }
+    var t2 = from;
+    for (var j = 0; j < (count || 2); j++) {
+      var se = A.SearchGlobalSolarEclipse(t2);
+      out.push({ kind: 'solar', date: se.peak.date, type: se.kind, latitude: se.latitude, longitude: se.longitude });
+      t2 = new Date(se.peak.date.getTime() + 10 * 86400000);
+    }
+    out.sort(function (a, b) { return a.date - b.date; });
+    return out;
+  }
+
   /* ---------- الخريطة ---------- */
   function computeBodies(date) {
     var out = [];
@@ -422,7 +511,7 @@
     bodyLongitude: bodyLongitude, computeBodies: computeBodies, moonPhase: moonPhase,
     zonedToUTC: zonedToUTC, tzOffsetMinutes: tzOffsetMinutes, tzSupported: tzSupported,
     norm360: norm360, norm180: norm180, aspectBetween: aspectBetween, houseOf: houseOf,
-    julianDay: julianDay
+    julianDay: julianDay, moonQuarters: moonQuarters, nextSeasons: nextSeasons, retroWindows: retroWindows, currentRetro: currentRetro, conjunctions: conjunctions, eclipses: eclipses, speedOf: speedOf
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.FalakEngine;
 })(typeof window !== 'undefined' ? window : globalThis);
