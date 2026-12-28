@@ -324,7 +324,7 @@
     var upcoming = E.upcomingTransits(APP.chart, now, 60);
     var moonHouse = E.houseOf(moon.lon, APP.chart.houses.cusps);
     var dm = dailyMessage(APP.chart);
-    var html = '<h2 class="screen-title">' + esc(l.ui.todayTitle) + '</h2>' +
+    var html = '<h2 class="screen-title">' + esc(l.ui.todayTitle) + '</h2>' + cosmosCard() +
       '<div class="card daily"><div class="card-title">' + esc(l.ui.dailyTitle) + '</div>' +
       dm.lines.map(function (x) { return '<p class="daily-line">' + esc(x) + '</p>'; }).join('') +
       '<p class="daily-line moonline">' + esc(dm.moonLine) + '</p>' +
@@ -333,7 +333,7 @@
     html += '<div class="card moon-card"><div class="card-title">' + esc(l.ui.moonToday) + '</div>' +
       '<div class="moon-line"><span class="big">☽</span><b>' + esc(l.ui.moonIn + ' ' + signName(moon.sign)) + '</b>' +
       '<span class="muted">' + esc(posText(moon.lon)) + ' · ' + esc(l.ui.moonHouse + ' ' + moonHouse) + '</span></div>' +
-      '<div class="moon-line"><span class="pill">' + esc(phase.name) + '</span><span class="muted">' + phase.illum + '% · ' + esc(phase.line) + '</span></div>' +
+      '<div class="moon-line"><span class="pill">' + esc(phaseName(phase)) + '</span><span class="muted">' + phase.illum + '% · ' + esc(phaseLine(phase)) + '</span></div>' +
       (moonAspects.length ? '<div class="mini-list">' + moonAspects.map(function (a) {
         return '<span class="chip">' + esc(planetGlyph(a.transiting)) + ' ' + esc(aspectGlyph(a.aspect)) + ' ' + esc(planetName(a.natal)) + ' <i>' + a.orb + '°</i></span>';
       }).join('') + '</div>' : '') +
@@ -391,10 +391,61 @@
     var moonHouse = E.houseOf(moon.lon, chart.houses.cusps);
     var phase = E.moonPhase(t.bodies[0].lon, moon.lon);
     var moonLine = (APP.lang === 'ar'
-      ? 'القمر النهاردة في ' + signName(moon.sign) + '، وبيعدّي بيتك ' + moonHouse + ' — ' + l.houses[moonHouse - 1].field + '. وطوره ' + phase.name + '.'
+      ? 'القمر النهاردة في ' + signName(moon.sign) + '، وبيعدّي بيتك ' + moonHouse + ' — ' + l.houses[moonHouse - 1].field + '. وطوره ' + phaseName(phase) + '.'
       : 'The Moon is in ' + signName(moon.sign) + ', crossing your house ' + moonHouse + ' — ' + l.houses[moonHouse - 1].field + '. Phase: ' + phaseName(phase) + '.');
     var close = l.daily.close[dayIdx % l.daily.close.length];
     return { lines: lines, moonLine: moonLine, close: close };
+  }
+
+
+  /* ---------- الكون النهاردة ---------- */
+  function cosmosCard() {
+    var l = L(), now = new Date();
+    var sc = E.skyChanges(now);
+    var rows = [];
+    sc.ingress.forEach(function (i) { rows.push('<li><span class="who">' + esc(l.ui.ingress) + '</span>' + esc(planetName(i.body)) + ' → ' + esc(signName(i.to)) + '</li>'); });
+    sc.retroStart.forEach(function (b) { rows.push('<li><span class="who">' + esc(l.ui.retroStart) + '</span>' + esc(planetName(b)) + '</li>'); });
+    sc.retroEnd.forEach(function (b) { rows.push('<li><span class="who">' + esc(l.ui.retroEnd) + '</span>' + esc(planetName(b)) + '</li>'); });
+    sc.exact.forEach(function (x) { rows.push('<li><span class="who">' + esc(l.ui.exactToday) + '</span>' + esc(planetName(x.a)) + ' ' + esc(aspectGlyph(x.aspect)) + ' ' + esc(planetName(x.b)) + ' <span class="muted">' + x.orb + '°</span></li>'); });
+    if (sc.phaseChange) rows.push('<li><span class="who">' + esc(l.ui.phaseChange) + '</span>' + esc(phaseName(sc.phaseChange)) + '</li>');
+    var html = '<div class="card cosmos"><div class="card-title">' + esc(l.ui.cosmosTitle) + '</div>' +
+      '<p class="muted small">' + esc(l.ui.cosmosNote) + '</p>' +
+      (rows.length ? '<ul class="ev">' + rows.slice(0, 8).join('') + '</ul>' : '<p class="muted">' + esc(l.ui.noSkyChange) + '</p>');
+
+    // قراءة قصيرة + نصايح من ترانزيت خريطتها
+    if (APP.chart) {
+      var t = E.transits(APP.chart, now);
+      function topFor(keys) {
+        return t.aspects.filter(function (a) { return keys.indexOf(a.natal) >= 0 && a.transiting !== 'Moon'; })
+          .sort(function (x, y) { return x.orb - y.orb; })[0];
+      }
+      var heart = topFor(['Venus', 'Moon', 'Asc']);
+      var work = topFor(['MC', 'Saturn', 'Mars', 'Sun']);
+      var rest = topFor(['Moon', 'Neptune', 'Asc']);
+      var readRows = [];
+      if (heart) readRows.push('<li><span class="who">' + esc(l.ui.heart) + '</span>' + esc(pairText(heart.transiting, heart.natal) || '') + '</li>');
+      if (work) readRows.push('<li><span class="who">' + esc(l.ui.work) + '</span>' + esc(pairText(work.transiting, work.natal) || '') + '</li>');
+      if (rest) readRows.push('<li><span class="who">' + esc(l.ui.rest) + '</span>' + esc(pairText(rest.transiting, rest.natal) || '') + '</li>');
+      if (readRows.length) html += '<div class="card-title sub2">' + esc(l.ui.shortRead) + '</div><ul class="ev">' + readRows.join('') + '</ul>';
+
+      var weights = { Jupiter: 1.4, Saturn: 1.3, Pluto: 1.2, Venus: 1.2, Mars: 1.1, Neptune: 1.0, Uranus: 0.9, Sun: 0.9, NorthNode: 0.85, Mercury: 0.8, Chiron: 0.7 };
+      var ranked = t.aspects.filter(function (a) { return a.transiting !== 'Moon'; })
+        .map(function (a) { return { a: a, w: (weights[a.transiting] || 0.5) * Math.max(0, 1 - a.orb / 8) }; })
+        .sort(function (x, y) { return y.w - x.w; });
+      var seen = {}, tips = [];
+      ranked.forEach(function (s) {
+        if (tips.length >= 3 || seen[s.a.transiting]) return;
+        seen[s.a.transiting] = 1;
+        var tip = (l.tips || {})[s.a.transiting];
+        if (tip) tips.push(tip);
+      });
+      if (tips.length) {
+        html += '<div class="card-title sub2">' + esc(l.ui.tipsTitle) + '</div>' +
+          '<ul class="ev tips">' + tips.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+          '<p class="note">' + esc(l.ui.tipsNote) + '</p>';
+      }
+    }
+    return html + '</div>';
   }
 
   /* ---------- شاشة المرصد ---------- */
@@ -847,6 +898,58 @@
       '<p class="muted small">Chiron: JPL SBDB elements (solution 171) · houses: Placidus solved numerically, whole sign · DST: IANA time-zone data via Intl.</p></div>';
   }
 
+
+  /* ---------- لوحة الإعدادات ---------- */
+  function settingsBodyHtml() {
+    var l = L();
+    var themeBtns = THEMES.map(function (t) {
+      return '<button type="button" class="theme-btn' + (APP.theme === t.key ? ' on' : '') + '" data-theme-key="' + t.key + '">' +
+        '<span class="theme-dot" style="background:' + t.dot + '"></span>' + esc((l.ui.themeNames || {})[t.key] || t.key) + '</button>';
+    }).join('');
+    return '<div class="sheet-section"><div class="card-title">' + esc(l.ui.theme) + '</div><div class="theme-grid">' + themeBtns + '</div></div>' +
+      '<div class="sheet-section"><div class="card-title">' + esc(l.ui.language) + '</div>' +
+      '<button class="btn ghost wide" id="sheetLang" type="button">' + esc(l.ui.lang) + '</button></div>' +
+      '<div class="sheet-section"><div class="card-title">' + esc(l.ui.installTitle) + '</div>' +
+      '<button class="btn primary wide" id="sheetInstall" type="button">' + esc(l.ui.install) + '</button>' +
+      '<p class="muted small">' + esc(l.ui.installHint) + '</p></div>' +
+      (APP.chart ? '<div class="sheet-section"><button class="btn ghost wide" id="sheetReset" type="button">' + esc(l.ui.resetChart) + '</button></div>' : '');
+  }
+  function openSheet() {
+    var bd = document.getElementById('sheetBackdrop');
+    if (!bd) return;
+    document.getElementById('sheetTitle').textContent = L().ui.settings;
+    document.getElementById('sheetBody').innerHTML = settingsBodyHtml();
+    bd.hidden = false;
+    document.body.classList.add('sheet-open');
+    wireSheet();
+  }
+  function closeSheet() {
+    var bd = document.getElementById('sheetBackdrop');
+    if (!bd) return;
+    bd.hidden = true;
+    document.body.classList.remove('sheet-open');
+  }
+  function wireSheet() {
+    document.querySelectorAll('#sheetBody .theme-btn').forEach(function (b) {
+      b.addEventListener('click', function () { applyTheme(b.dataset.themeKey); openSheet(); render(); });
+    });
+    var sl = document.getElementById('sheetLang');
+    if (sl) sl.addEventListener('click', function () {
+      APP.lang = APP.lang === 'ar' ? 'en' : 'ar'; LS.set('lang', APP.lang); openSheet(); render();
+    });
+    var si = document.getElementById('sheetInstall');
+    if (si) si.addEventListener('click', function () {
+      if (window.__installPrompt) { window.__installPrompt.prompt(); window.__installPrompt = null; }
+      else alert(L().ui.installHint);
+    });
+    var sr = document.getElementById('sheetReset');
+    if (sr) sr.addEventListener('click', function () {
+      if (!confirm(L().ui.resetConfirm)) return;
+      APP.chart = null; try { localStorage.removeItem('falak.chart'); } catch (e) {}
+      closeSheet(); APP.tab = 'chart'; render();
+    });
+  }
+
   /* ---------- التوجيه ---------- */
   var SCREENS = { chart: chartScreen, today: todayScreen, people: peopleScreen, obs: obsScreen, syn: synScreen, learn: learnScreen, about: aboutScreen };
   function render() {
@@ -1028,6 +1131,12 @@
     document.querySelectorAll('.tab').forEach(function (b) {
       b.addEventListener('click', function () { APP.tab = b.dataset.tab; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
     });
+    var sb = document.getElementById('settingsBtn');
+    if (sb) sb.addEventListener('click', openSheet);
+    var sc = document.getElementById('sheetClose');
+    if (sc) sc.addEventListener('click', closeSheet);
+    var bk = document.getElementById('sheetBackdrop');
+    if (bk) bk.addEventListener('click', function (ev) { if (ev.target === bk) closeSheet(); });
     var lb = document.getElementById('langBtn');
     if (lb) lb.addEventListener('click', function () {
       APP.lang = APP.lang === 'ar' ? 'en' : 'ar';
@@ -1046,9 +1155,9 @@
     APP: APP, wheelSVG: wheelSVG, buildInputFromForm: buildInputFromForm, chartSummaryHtml: chartSummaryHtml,
     chartReading: chartReading, formHtml: formHtml, aspectsTableHtml: aspectsTableHtml, readingHtml: readingHtml,
     planetsTableHtml: planetsTableHtml, housesTableHtml: housesTableHtml, chartScreen: chartScreen,
-    todayScreen: todayScreen, dailyMessage: dailyMessage, peopleScreen: peopleScreen, obsScreen: obsScreen, synScreen: synScreen, synReading: synReading, pairText: pairText,
+    todayScreen: todayScreen, dailyMessage: dailyMessage, cosmosCard: cosmosCard, peopleScreen: peopleScreen, obsScreen: obsScreen, synScreen: synScreen, synReading: synReading, pairText: pairText,
     posText: posText, signName: signName, planetName: planetName, houseName: houseName, dms: dms,
-    applyTheme: applyTheme, render: function () { render(); }
+    applyTheme: applyTheme, openSheet: openSheet, closeSheet: closeSheet, render: function () { render(); }
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

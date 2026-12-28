@@ -1057,3 +1057,75 @@ window.FALAK_TEXT.en.pairs = {
   en.ui.relations = ['Partner', 'Mother', 'Father', 'Son', 'Daughter', 'Friend', 'Colleague', 'Lover', 'Relative'];
   en.ui.needChartFirst = 'Cast your own chart first so we can compare.';
 })();
+
+(function () {
+  var ar = window.FALAK_TEXT.ar, en = window.FALAK_TEXT.en;
+  ar.ui.cosmosTitle = 'الكون النهاردة';
+  ar.ui.cosmosNote = 'دي الحاجات اللي اتغيرت فعلاً في السما خلال آخر ٢٤ ساعة، وبعدها قراءة قصيرة رمزية.';
+  ar.ui.ingress = 'كوكب دخل برج';
+  ar.ui.retroStart = 'بدأ تراجع';
+  ar.ui.retroEnd = 'خلص تراجع';
+  ar.ui.exactToday = 'زاوية دقيقة النهاردة';
+  ar.ui.phaseChange = 'القمر غيّر طوره';
+  ar.ui.noSkyChange = 'مفيش تغيير كبير في السما النهاردة — يوم هادي نسبيًا.';
+  ar.ui.shortRead = 'قراءة قصيرة';
+  ar.ui.heart = 'القلب';
+  ar.ui.work = 'الشغل';
+  ar.ui.rest = 'الراحة';
+  ar.ui.tipsTitle = '٣ نصايح عملية';
+  ar.ui.tipsNote = 'النصايح دي مبنية على نوع الترانزيت نفسه، مش تنبؤ.';
+  ar.tips = {
+    Sun: 'قرار واحد واضح النهاردة أحسن من عشر أفكار في دماغك.',
+    Moon: 'اسألي نفسك إيه اللي محتاجاه فعلًا قبل ما تجاوبي الناس.',
+    Mercury: 'اكتبي اللي عايزة تقوليه قبل ما تقوليه بصوت عالي.',
+    Venus: 'حاجة صغيرة حلوة النهاردة — وردة أو مكالمة — بتغيّر المزاج.',
+    Mars: 'فرّغي الطاقة في حركة قبل أي كلام متوتر.',
+    Jupiter: 'اطلبي اللي عايزاه؛ الفرص بتحب اللي بتتحرك.',
+    Saturn: 'خطوة صغيرة مضمونة أحسن من قفزة كبيرة النهاردة.',
+    Uranus: 'جرّبي طريق تاني ولو مرة واحدة.',
+    Neptune: 'متاخديش قرار على إساس إحساس بس؛ اكتبيه واستني يوم.',
+    Pluto: 'سيبي اللي مش في إيدك وركزي على اللي في إيدك.',
+    Chiron: 'كلام لطيف مع نفسك النهاردة مش رفاهية.',
+    NorthNode: 'خطوة صغيرة في اتجاه جديد، ولو حسّيتي إنها متأخرة.'
+  };
+  en.ui.cosmosTitle = 'The sky today';
+  en.ui.cosmosNote = 'What actually changed in the sky in the last 24 hours, followed by a short symbolic reading.';
+  en.ui.ingress = 'planet changed sign';
+  en.ui.retroStart = 'retrograde began';
+  en.ui.retroEnd = 'retrograde ended';
+  en.ui.exactToday = 'exact aspect today';
+  en.ui.phaseChange = 'the Moon changed phase';
+  en.ui.noSkyChange = 'No major sky change today — a relatively quiet day.';
+  en.ui.shortRead = 'Short reading';
+  en.ui.heart = 'Heart';
+  en.ui.work = 'Work';
+  en.ui.rest = 'Rest';
+  en.ui.tipsTitle = '3 practical tips';
+  en.ui.tipsNote = 'These follow the nature of the transit itself; they are not predictions.';
+  en.tips = {
+    Sun: 'One clear decision today beats ten ideas in your head.',
+    Moon: 'Ask yourself what you need before answering everyone else.',
+    Mercury: 'Write it down before you say it out loud.',
+    Venus: 'One small lovely thing today changes the mood.',
+    Mars: 'Burn the energy in movement before any tense conversation.',
+    Jupiter: 'Ask for what you want; chances like movement.',
+    Saturn: 'One small certain step beats a big leap today.',
+    Uranus: 'Try another route, just once.',
+    Neptune: 'Do not decide on feeling alone; write it and wait a day.',
+    Pluto: 'Let go of what is not yours to hold and keep what is.',
+    Chiron: 'Kind words to yourself are not a luxury today.',
+    NorthNode: 'One small step in the new direction, even if it feels late.'
+  };
+})();
+
+(function () {
+  var ar = window.FALAK_TEXT.ar, en = window.FALAK_TEXT.en;
+  ar.ui.settings = 'الإعدادات';
+  ar.ui.settingsOpen = 'افتحي الإعدادات';
+  ar.ui.close = 'إغلاق';
+  ar.ui.language = 'اللغة';
+  en.ui.settings = 'Settings';
+  en.ui.settingsOpen = 'Open settings';
+  en.ui.close = 'Close';
+  en.ui.language = 'Language';
+})();

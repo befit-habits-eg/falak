@@ -236,3 +236,21 @@ html[data-theme="day"] .daily-line.moonline{color:#4a4130}
 .person-head b{font-size:16px}
 .pct-mini{margin-inline-start:auto;color:var(--gold-2);font-weight:700}
 .person-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.cosmos .tips li{color:#ded8f5}
+/* الإعدادات: زر + شيت من تحت */
+.top-actions{display:flex;align-items:center;gap:8px}
+.btn.icon{font-size:16px;padding:6px 10px;line-height:1}
+.sheet-backdrop{position:fixed;inset:0;background:rgba(4,2,14,.62);backdrop-filter:blur(3px);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .2s ease}
+.sheet-backdrop[hidden]{display:none}
+.sheet{width:100%;max-width:560px;max-height:86vh;overflow-y:auto;background:linear-gradient(180deg,rgba(30,22,64,.98),rgba(12,9,32,.99));
+  border:1px solid var(--line);border-bottom:none;border-radius:22px 22px 0 0;padding:10px 16px 24px;
+  box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:slideUp .26s ease}
+@keyframes slideUp{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}
+.sheet-handle{width:44px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:4px auto 10px}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.sheet-head h3{margin:0;font-family:"Amiri","Tajawal",serif;color:var(--gold-2);font-size:19px}
+.sheet-section{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.sheet-section:last-child{border-bottom:none}
+.btn.wide{width:100%}
+body.sheet-open{overflow:hidden}
+html[data-theme="day"] .sheet{background:linear-gradient(180deg,#fffaf0,#f4ecdc);color:#231c12}
