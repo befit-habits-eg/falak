@@ -323,6 +323,33 @@
     return out;
   }
 
+  // تغيّرات السماء خلال آخر ٢٤ ساعة
+  function skyChanges(date) {
+    var prev = new Date(date.getTime() - 86400000);
+    var out = { ingress: [], retroStart: [], retroEnd: [], exact: [], from: prev, to: date };
+    BODIES.forEach(function (b) {
+      if (b.key === 'NorthNode' || b.key === 'Moon') return;
+      var l1 = bodyLongitude(b.key, prev), l2 = bodyLongitude(b.key, date);
+      var s1 = Math.floor(l1 / 30), s2 = Math.floor(l2 / 30);
+      if (s1 !== s2) out.ingress.push({ body: b.key, from: s1, to: s2 });
+      var sp1 = speedOf(b.key, prev), sp2 = speedOf(b.key, date);
+      if (sp1 >= 0 && sp2 < 0) out.retroStart.push(b.key);
+      if (sp1 < 0 && sp2 >= 0) out.retroEnd.push(b.key);
+    });
+    var keys = ['Sun', 'Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'];
+    var pts = keys.map(function (k) { return { key: k, lon: bodyLongitude(k, date) }; });
+    for (var i = 0; i < pts.length; i++) {
+      for (var j = i + 1; j < pts.length; j++) {
+        var a = aspectBetween(pts[i].lon, pts[j].lon, 1);
+        if (a && a.orb <= 0.6) out.exact.push({ a: pts[i].key, b: pts[j].key, aspect: a.key, orb: a.orb });
+      }
+    }
+    var ph1 = moonPhase(bodyLongitude('Sun', prev), bodyLongitude('Moon', prev));
+    var ph2 = moonPhase(bodyLongitude('Sun', date), bodyLongitude('Moon', date));
+    if (ph1.index !== ph2.index) out.phaseChange = ph2;
+    return out;
+  }
+
   /* ---------- الخريطة ---------- */
   function computeBodies(date) {
     var out = [];
@@ -511,7 +538,7 @@
     bodyLongitude: bodyLongitude, computeBodies: computeBodies, moonPhase: moonPhase,
     zonedToUTC: zonedToUTC, tzOffsetMinutes: tzOffsetMinutes, tzSupported: tzSupported,
     norm360: norm360, norm180: norm180, aspectBetween: aspectBetween, houseOf: houseOf,
-    julianDay: julianDay, moonQuarters: moonQuarters, nextSeasons: nextSeasons, retroWindows: retroWindows, currentRetro: currentRetro, conjunctions: conjunctions, eclipses: eclipses, speedOf: speedOf
+    julianDay: julianDay, skyChanges: skyChanges, moonQuarters: moonQuarters, nextSeasons: nextSeasons, retroWindows: retroWindows, currentRetro: currentRetro, conjunctions: conjunctions, eclipses: eclipses, speedOf: speedOf
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = root.FalakEngine;
 })(typeof window !== 'undefined' ? window : globalThis);
