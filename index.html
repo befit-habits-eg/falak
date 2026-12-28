@@ -25,7 +25,10 @@
       <p id="tagline">خريطتك السماوية بين إيديك</p>
     </div>
   </div>
-  <button id="langBtn" class="btn tiny ghost" type="button">English</button>
+  <div class="top-actions">
+    <button id="settingsBtn" class="btn tiny ghost icon" type="button" aria-label="الإعدادات">⚙️</button>
+    <button id="langBtn" class="btn tiny ghost" type="button">English</button>
+  </div>
 </header>
 
 <nav class="tabs" role="tablist">
@@ -39,6 +42,14 @@
 </nav>
 
 <main id="view"></main>
+
+<div class="sheet-backdrop" id="sheetBackdrop" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h3 id="sheetTitle">الإعدادات</h3><button class="btn tiny ghost" id="sheetClose" type="button">✕</button></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
 
 <footer>
   <p>فلك · حسابات فلكية داخل المتصفح · بدون سيرفر وبدون إعلانات</p>
