@@ -222,8 +222,14 @@
     var rows = chart.houses.cusps.map(function (c, i) {
       return '<tr><td class="num">' + (i + 1) + '</td><td>' + esc(posText(c)) + '</td><td class="muted">' + esc(l.houses[i].field) + '</td></tr>';
     }).join('');
-    return '<div class="card"><div class="card-title">' + esc(l.ui.housesTitle) + (chart.houses.exact ? '' : ' · ' + esc(l.ui.approx)) +
-      '</div><table class="tbl"><thead><tr><th>#</th><th>' + esc(l.ui.houseCusp) + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    var h = chart.houses;
+    var note = '';
+    if (h.approximate) {
+      note = '<p class="muted small" style="margin:8px 0 0">' + esc(h.approxReason === 'polar' ? l.ui.houseApproxPolar : l.ui.houseApproxNum) + '</p>';
+    }
+    return '<div class="card"><div class="card-title">' + esc(l.ui.housesTitle) + (h.exact ? '' : ' · ' + esc(l.ui.approx)) +
+      (h.approximate ? ' · ' + esc(l.ui.equalFromAsc) : '') +
+      '</div>' + note + '<table class="tbl"><thead><tr><th>#</th><th>' + esc(l.ui.houseCusp) + '</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   }
 
   function aspectsTableHtml(aspects, limit, explain) {
@@ -895,7 +901,7 @@
       (APP.chart ? '<div class="card"><button class="btn ghost" id="resetChart" type="button">' + esc(l.ui.resetChart) + '</button></div>' : '') +
       '<div class="card"><p>' + esc(l.ui.disclaimer) + '</p></div>' +
       '<div class="card"><div class="card-title">' + esc(l.ui.credits) + '</div>' +
-      '<p class="muted small">Chiron: JPL SBDB elements (solution 171) · houses: Placidus solved numerically, whole sign · DST: IANA time-zone data via Intl.</p></div>';
+      '<p class="muted small">' + esc(l.ui.creditsDetail) + '</p></div>';
   }
 
 

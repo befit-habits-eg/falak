@@ -28,7 +28,10 @@ ar: {
     learnTitle: 'المعاني', learnHint: 'اضغطي على أي كوكب أو برج أو زاوية تقرأي معناها.',
     aboutTitle: 'عن «فلك»', disclaimer: 'الفلك هنا للتعلم والتفسير الرمزي، مش تشخيص طبي أو نفسي، ومش تنبؤ بحوادث أو أمراض. القرارات في حياتك تفضلي صاحبتها.',
     credits: 'الحسابات الفلكية بمكتبة astronomy-engine المفتوحة المصدر (MIT)، ومقارنة ببيانات Swiss Ephemeris وJPL. مفيش سيرفر ولا حسابات ولا إعلانات.',
-    unknownBadge: 'وقت غير معروف', approx: 'تقريبي',
+    unknownBadge: 'وقت غير معروف', approx: 'تقريبي', equalFromAsc: 'توزيع متساوي من الطالع',
+    houseApproxPolar: 'خط العرض ده جوه الدايرة القطبية، وبيوت بلاسيدوس مش معرّفة رياضيًا هناك. البيوت المعروضة تقريبية (متساوية من الطالع)، خديها كإشارة عامة مش تفصيل دقيق.',
+    houseApproxNum: 'الحل الرقمي لبيوت بلاسيدوس مش متماسك عند خط العرض ده، فالبيوت المعروضة تقريبية (متساوية من الطالع).',
+    creditsDetail: 'المواضع محسوبة بمكتبة astronomy-engine المفتوحة (MIT) ومتقارنة بـSwiss Ephemeris. كيرون تقريبي: مداره محسوب من عناصر JPL SBDB (solution 171) وممكن يفرق ٠.١–٠.٥°، فمش متحقق زي باقي الكواكب. البيوت: بلاسيدوس بحل رقمي، ولو مش معرّفة (خطوط العرض العالية) بنستخدم توزيع متساوي من الطالع. التوقيت الصيفي من بيانات IANA عبر Intl.',
     strength: 'قوة الزاوية', orb: 'الأورب', applying: 'متزايدة', separating: 'منفصلة',
     houseCusp: 'بداية البيت', emptyList: 'مفيش زوايا قريبة كفاية.',
     planet: 'الكوكب', inSign: 'في برج', inHouse: 'في البيت'
@@ -385,7 +388,10 @@ window.FALAK_TEXT.en = {
     learnTitle: 'Meanings', learnHint: 'Tap any planet, sign or aspect to read about it.',
     aboutTitle: 'About Falak', disclaimer: 'Astrology here is for study and symbolic reflection. It is not medical or psychological diagnosis and does not predict accidents or illness. Your decisions stay yours.',
     credits: 'Positions computed with the open-source astronomy-engine library (MIT), cross-checked against Swiss Ephemeris and JPL data. No server, no accounts, no ads.',
-    unknownBadge: 'unknown time', approx: 'approximate',
+    unknownBadge: 'unknown time', approx: 'approximate', equalFromAsc: 'equal from Ascendant',
+    houseApproxPolar: 'This latitude is inside the polar circle, where Placidus houses are not mathematically defined. The houses shown are an approximation (equal from the Ascendant); read them as a general indication, not as exact detail.',
+    houseApproxNum: 'The numerical Placidus solution is not stable at this latitude, so the houses shown are an approximation (equal from the Ascendant).',
+    creditsDetail: 'Positions computed with the open-source astronomy-engine library (MIT) and compared against Swiss Ephemeris. Chiron is approximate: its orbit comes from JPL SBDB elements (solution 171) and can differ by 0.1-0.5 degrees, so it is not verified like the other planets. Houses: Placidus solved numerically; where it is undefined (high latitudes) we show equal houses from the Ascendant. DST comes from IANA time-zone data via Intl.',
     strength: 'Aspect strength', orb: 'Orb', applying: 'applying', separating: 'separating',
     houseCusp: 'Cusp', emptyList: 'No aspects within orb.',
     planet: 'Planet', inSign: 'in', inHouse: 'in house'

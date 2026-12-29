@@ -155,24 +155,42 @@
     return { c11: c11, c12: c12, c2: c2, c3: c3 };
   }
 
+  // داخل الدايرة القطبية (|خط العرض| ≥ 66.56°) بيوت بلاسيدوس مش معرّفة رياضيًا.
+  var POLAR_LAT = 66.56;
   function houses(date, lat, lon, system) {
     var a = angles(date, lat, lon);
     var mc = a.mc, asc = a.asc;
+    var requested = system || 'placidus';
+    function equalFromAsc(reason) {
+      var cs = [];
+      for (var k = 0; k < 12; k++) cs.push(norm360(asc + k * 30));
+      return {
+        cusps: cs, asc: asc, mc: mc, ramc: a.ramc, obl: a.obl,
+        system: 'equal', requested: 'placidus', exact: false, approximate: true, approxReason: reason
+      };
+    }
     if (system === 'whole') {
       var start = Math.floor(asc / 30) * 30;
       var cusps = [];
       for (var i = 0; i < 12; i++) cusps.push(norm360(start + i * 30));
-      return { cusps: cusps, asc: asc, mc: mc, ramc: a.ramc, obl: a.obl, system: 'whole', exact: true };
+      return { cusps: cusps, asc: asc, mc: mc, ramc: a.ramc, obl: a.obl, system: 'whole', requested: 'whole', exact: true, approximate: false };
     }
+    var polar = Math.abs(lat) >= POLAR_LAT;
     var p = placidusCusps(a.ramc, lat, a.obl);
-    if (!p) {
-      var s = Math.floor(asc / 30) * 30, cs = [];
-      for (var j = 0; j < 12; j++) cs.push(norm360(s + j * 30));
-      return { cusps: cs, asc: asc, mc: mc, ramc: a.ramc, obl: a.obl, system: 'whole', exact: false };
-    }
+    if (!p) return equalFromAsc('polar');
     var cusps = [asc, p.c2, p.c3, norm360(mc + 180), norm360(p.c11 + 180), norm360(p.c12 + 180),
       norm360(asc + 180), norm360(p.c2 + 180), norm360(p.c3 + 180), mc, p.c11, p.c12];
-    return { cusps: cusps, asc: asc, mc: mc, ramc: a.ramc, obl: a.obl, system: 'placidus', exact: true };
+    // تحقق من إن الحل متماسك: كل بيت له حجم موجب ومعقول
+    var ok = true;
+    for (var t = 0; t < 12; t++) {
+      var sz = norm360(cusps[(t + 1) % 12] - cusps[t]);
+      if (!(sz > 0.01 && sz < 179.9)) { ok = false; break; }
+    }
+    if (!ok) return equalFromAsc('degenerate');
+    return {
+      cusps: cusps, asc: asc, mc: mc, ramc: a.ramc, obl: a.obl,
+      system: 'placidus', requested: 'placidus', exact: !polar, approximate: polar, approxReason: polar ? 'polar' : null
+    };
   }
 
   function houseOf(lon, cusps) {

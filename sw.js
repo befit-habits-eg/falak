@@ -1,5 +1,5 @@
-const CACHE = 'falak-v8';
-const ASSETS = ['./', './index.html', './styles.css?v=8', './falak-app.js?v=8', './falak-engine.js?v=8', './falak-text.js?v=8', './falak-cities.js?v=8', './astronomy.browser.min.js?v=8', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'falak-v9';
+const ASSETS = ['./', './index.html', './styles.css?v=9', './falak-app.js?v=9', './falak-engine.js?v=9', './falak-text.js?v=9', './falak-cities.js?v=9', './astronomy.browser.min.js?v=9', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
 });
